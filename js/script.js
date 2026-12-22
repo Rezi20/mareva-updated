@@ -1,3 +1,4 @@
+
 (() => {
   'use strict';
   /* ============ SETTINGS — edit these before publishing ============ */
@@ -197,7 +198,7 @@
   });
 
   /* ============ quote calculator ============ */
-  const Q = { step: 0, svc: new Set(), plan: '', pages: 5, langs: 1, feat: new Set(), rush: false, care: false, c: { name: '', email: '', phone: '', business: '', notes: '' } };
+  const Q = { step: 0, svc: new Set(), plan: '', pages: 3, langs: 1, feat: new Set(), rush: false, care: true, c: { name: '', email: '', phone: '', business: '', notes: '' } };
   const hasSite = () => Q.svc.has('web') || Q.svc.has('shop');
   function calc() {
     let lo = 0, hi = 0; Q.svc.forEach(s => { lo += PRICE[s][0]; hi += PRICE[s][1] });
@@ -499,32 +500,55 @@
     menuBtn.textContent = '☰';
     menuBtn.setAttribute('aria-label', 'Open navigation');
   });
-  const aboutFlipCard = $('#aboutFlipCard');
+  
+const aboutFlipCard = $('#aboutFlipCard');
+
+if (aboutFlipCard) {
   let aboutPointerOver = false;
   let aboutCardFocused = false;
+  let aboutAutoFlipped = false;
+
   function updateAboutFlip() {
-    const flipped = aboutPointerOver || aboutCardFocused;
+    const flipped =
+      aboutPointerOver || aboutCardFocused || aboutAutoFlipped;
+
     aboutFlipCard.classList.toggle('is-flipped', flipped);
+
     $('#aboutPanelFront').setAttribute('aria-hidden', String(flipped));
     $('#aboutPanelBack').setAttribute('aria-hidden', String(!flipped));
   }
+
+  // Automatic flip every 7 seconds
+  const aboutFlipInterval = setInterval(() => {
+    if (aboutPointerOver || aboutCardFocused) return;
+
+    aboutAutoFlipped = !aboutAutoFlipped;
+    updateAboutFlip();
+  }, 4000);
+
   aboutFlipCard.addEventListener('mouseenter', () => {
     aboutPointerOver = true;
     updateAboutFlip();
   });
+
   aboutFlipCard.addEventListener('mouseleave', () => {
     aboutPointerOver = false;
     updateAboutFlip();
   });
+
   aboutFlipCard.addEventListener('focusin', () => {
     aboutCardFocused = true;
     updateAboutFlip();
   });
+
   aboutFlipCard.addEventListener('focusout', e => {
     if (aboutFlipCard.contains(e.relatedTarget)) return;
+
     aboutCardFocused = false;
     updateAboutFlip();
   });
+}
+
   const SECS = ['services', 'industries', 'work', 'pricing', 'finder', 'quote', 'about', 'faq', 'contact'];
   let tick = false;
   function onScroll() {
@@ -682,6 +706,7 @@
   }
   const requestedPlan = new URLSearchParams(location.search).get('plan');
   const initialPlan = PKG.find(p => p.id === requestedPlan);
+  
   // Project-detail links carry their slug so the homepage can reuse the card's prefilled contact flow.
   const requestedProject = new URLSearchParams(location.search).get('project');
   const initialProject = PROJ.find(project => project.id === requestedProject);
